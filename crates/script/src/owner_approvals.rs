@@ -36,8 +36,7 @@ use foundry_common::{
     tempo::{
         configurable_account::{
             ConfigurableAccountOwnerKey, combine_approvals, decode_unsigned_tx, has_config,
-            parse_owner_signature, prepare_request, reaches_threshold, simulation_spec,
-            updates_config,
+            parse_owner_signature, prepare_request, select_owners, simulation_spec, updates_config,
         },
         resolve_and_set_fee_token,
     },
@@ -93,7 +92,7 @@ where
     // An entry that does not decode fails when it is sent.
     sequence.sequences().iter().flat_map(|deployment| &deployment.awaiting_owners).any(|entry| {
         decode_entry(entry).is_ok_and(|(_, config, _, approvals)| {
-            !reaches_threshold(&config, &approvals.into_keys().collect::<Vec<_>>())
+            select_owners(&config, |owner| approvals.contains_key(owner)).is_err()
         })
     })
 }
